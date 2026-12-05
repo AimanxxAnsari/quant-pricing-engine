@@ -1107,6 +1107,7 @@ Only public data are used, and never committed: studies download them into `data
 |---|---|---|
 | U.S. Department of the Treasury, daily par yield curve rates | Treasury curve, rates risk | U.S. government work, public domain |
 | Bank of England, UK OIS (SONIA) yield curves | SONIA curve, swaps, Hull-White, exposure, CVA | Open Government Licence v3.0 (statement below) |
+| EIOPA, risk-free interest rate term structures (Swiss franc, 31 May 2019) | a Smith-Wilson reference test (65 published rates in `tests/test_rates_references.py`) | Reproduced with acknowledgement of the source, as EIOPA's reuse policy allows |
 
 SONIA data and the Bank of England yield curves are licensed under the Open Government Licence
 v3.0 and copyright the Governor and Company of the Bank of England. The trade marks "Bank of

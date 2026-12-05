@@ -1,6 +1,7 @@
 """Curves against published numbers from outside this repo.
 
-* Smith-Wilson against EIOPA's Swiss franc risk-free curve for 31 May 2019 (file
+* Smith-Wilson against EIOPA's Swiss franc risk-free curve for 31 May 2019 (source: EIOPA,
+  risk-free interest rate term structures, reproduced with acknowledgement; file
   EIOPA_RFR_20190531_Term_Structures.xlsx, tab RFR_spot_no_VA; UFR 2.9%, alpha 0.128562). The
   rates are annually compounded and printed to 0.1 bp. Fitting through EIOPA's liquid maturities
   (1 to 10, 12, 15, 20 and 25 years) gives back its extrapolated curve from 26 to 65 years.
