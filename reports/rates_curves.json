@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-27",
+  "quotes": {
+    "1M": 0.0427,
+    "6W": 0.0428,
+    "2M": 0.043,
+    "3M": 0.0435,
+    "4M": 0.0438,
+    "6M": 0.0446,
+    "1Y": 0.0461,
+    "2Y": 0.0469,
+    "3Y": 0.0472,
+    "5Y": 0.0474,
+    "7Y": 0.0482,
+    "10Y": 0.0494,
+    "20Y": 0.0536,
+    "30Y": 0.0533
+  },
+  "last_pillar_years": 30.02191780821918,
+  "methods": {
+    "log-linear discount": {
+      "max_residual": 2.220446049250313e-16,
+      "min_forward": 0.04125023722119755,
+      "min_forward_at": 0.065,
+      "min_forward_after_first": 0.04141209862525163,
+      "max_jump_bp": 87.96996233523097,
+      "total_variation_bp": 392.55385753042304,
+      "locality": {
+        "max_short_bp": 0.0,
+        "max_long_bp": 0.01020961092397521
+      }
+    },
+    "linear zero": {
+      "max_residual": 2.220446049250313e-16,
+      "min_forward": 0.040936846077268045,
+      "min_forward_at": 0.255,
+      "min_forward_after_first": 0.040936846077268045,
+      "max_jump_bp": 138.84173352290566,
+      "total_variation_bp": 689.4148639826575,
+      "locality": {
+        "max_short_bp": 0.0,
+        "max_long_bp": 0.1327493669180113
+      }
+    },
+    "cubic zero": {
+      "max_residual": 2.220446049250313e-16,
+      "min_forward": 0.041023535977916574,
+      "min_forward_at": 0.185,
+      "min_forward_after_first": 0.041023535977916574,
+      "max_jump_bp": 0.0012923256215158219,
+      "total_variation_bp": 608.3077205886832,
+      "locality": {
+        "max_short_bp": 0.23437696224981597,
+        "max_long_bp": 5.181972623449216
+      }
+    },
+    "monotone convex": {
+      "max_residual": 2.220446049250313e-16,
+      "min_forward": 0.039235674357727304,
+      "min_forward_at": 0.005,
+      "min_forward_after_first": 0.040767221605412546,
+      "max_jump_bp": 0.0027939456304776344,
+      "total_variation_bp": 523.5331536594553,
+      "locality": {
+        "max_short_bp": 0.005769829058144271,
+        "max_long_bp": 0.8060019310349165
+      }
+    }
+  },
+  "long_end": {
+    "ufr": 0.0345,
+    "alpha": 0.1,
+    "flat forward": {
+      "40": 0.05213339595987965,
+      "60": 0.050949379061184734,
+      "forward_60": 0.04978076294071287
+    },
+    "Smith-Wilson": {
+      "40": 0.05020694231975716,
+      "60": 0.045392046276351836,
+      "forward_60": 0.03510847993876221
+    }
+  }
+}

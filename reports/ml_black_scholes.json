@@ -1,0 +1,78 @@
+{
+  "config": {
+    "train": 20000,
+    "hidden": 64,
+    "depth": 3,
+    "activation": "softplus",
+    "steps": 6000,
+    "batch": 4096,
+    "lr": 0.01,
+    "seed": 7
+  },
+  "nets": {
+    "softplus": {
+      "final_loss": 1.2682692676895658e-05,
+      "inside": {
+        "price_mean": 0.00024905637346994556,
+        "price_max": 0.004006255070522269,
+        "delta_mean": 0.004123359064155423,
+        "delta_max": 0.13213812560685229,
+        "gamma_mean": 0.07807966387767254,
+        "gamma_max": 2.9512709493229483,
+        "vega_mean": 0.004918647868891158,
+        "vega_max": 0.10710794673431168
+      },
+      "arbitrage_inside": {
+        "increasing_in_strike": 0.00655,
+        "not_convex": 0.01585,
+        "below_intrinsic": 0.0229,
+        "above_spot": 0.0
+      },
+      "arbitrage_outside": {
+        "increasing_in_strike": 0.009793614784485144,
+        "not_convex": 0.1154761246057655,
+        "below_intrinsic": 0.16864936645825265,
+        "above_spot": 0.0
+      },
+      "where": {
+        "increasing_in_strike": 1.243884077842567,
+        "not_convex": 0.7330228488365542,
+        "below_intrinsic": 0.8329119547115329,
+        "below_intrinsic_time_value": 7.142922714697963e-05,
+        "below_intrinsic_gap": 0.0003189105296237116
+      }
+    },
+    "relu": {
+      "final_loss": 1.1455075315401213e-05,
+      "inside": {
+        "price_mean": 0.0002871899429341924,
+        "price_max": 0.0033922671195931453,
+        "delta_mean": 0.01987118808542334,
+        "delta_max": 0.16123443116147151,
+        "gamma_mean": 1.1790381695836554,
+        "gamma_max": 9.601949559482996,
+        "vega_mean": 0.020426092260152892,
+        "vega_max": 0.18431296524352497
+      },
+      "arbitrage_inside": {
+        "increasing_in_strike": 0.00495,
+        "not_convex": 0.0,
+        "below_intrinsic": 0.01575,
+        "above_spot": 0.0
+      },
+      "arbitrage_outside": {
+        "increasing_in_strike": 0.003098544790571571,
+        "not_convex": 0.0,
+        "below_intrinsic": 0.17091794389420684,
+        "above_spot": 0.0
+      },
+      "where": {
+        "increasing_in_strike": 1.2544557594206855,
+        "not_convex": null,
+        "below_intrinsic": 0.7950673017303093,
+        "below_intrinsic_time_value": 1.1666117923581076e-05,
+        "below_intrinsic_gap": 0.00021261166885389038
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+# Design index
+
+Design docs describe how each component works. Decision records (in
+[`../decisions/`](../decisions/)) record why, including the options that were rejected.
+
+## Design docs
+
+| Component | Doc | Part |
+|---|---|---|
+| Units, conventions and edge cases | [conventions.md](conventions.md) | all |
+| Closed forms, Greeks, implied volatility | [analytic.md](analytic.md) | S1 |
+| Monte Carlo: paths, variance reduction, Greeks | [montecarlo.md](montecarlo.md) | S1 |
+| Trees, PDEs, Longstaff-Schwartz, American options | [numerics.md](numerics.md) | S2 |
+| Delta hedging and the SPY study | [hedging.md](hedging.md) | S1 |
+| C++ core, build and bindings | [cpp.md](cpp.md) | S6, S3 |
+| Volatility surfaces: option chains, implied vols, SVI, SSVI, Heston, SABR, local vol, a 30-day variance-swap index | [vol-surfaces.md](vol-surfaces.md) | S3 |
+| Rates: conventions, curves and bootstrapping, market data and outside checks, swaps and risk, caps, floors and swaptions, Hull-White | [rates.md](rates.md) | S4 |
+| Exotics: barriers, Asians and an autocallable | [exotics.md](exotics.md) | S5 |
+| Counterparty risk: exposure, CVA, netting and variation margin | [xva.md](xva.md) | S5 |
+| ML for pricing: networks, training, the Black-Scholes surrogate, differential ML, the Heston surrogate and calibration through it | [ml.md](ml.md) | S7 |
+
+## Key decisions and trade-offs
+
+| ADR | Decision | Main trade-off or rejected alternative |
+|---|---|---|
+| [0001](../decisions/ADR-0001-tooling-and-layout.md) | uv, src layout, strict mypy on the whole package, pre-commit, CI on 3.12 and 3.13; Python reference first, then a C++ port with pybind11 | C++ first rejected: no independent reference to test it against. nanobind rejected in favour of the better-known pybind11 |
+| [0002](../decisions/ADR-0002-instrument-model-engine.md) | Instruments, models and engines as separate immutable types; every engine has `price(option, model)` | Plain functions rejected: no common interface to swap and compare methods. Joshi-style virtual payoff classes rejected as heavy in Python |
+| [0003](../decisions/ADR-0003-greeks-and-implied-vol.md) | One Black-76 formula for both lognormal models; central-difference bumps with relative steps; implied vol by Brent after a no-arbitrage check | Newton rejected (can leave the valid range); Jaeckel's method rejected as more than needed |
+| [0004](../decisions/ADR-0004-monte-carlo-design.md) | Exact terminal sampling; exact and Euler paths on shared normals; 16 Sobol scrambles for error bars; control variate on the terminal price; pathwise and likelihood-ratio Greeks | Full-path pricing rejected (bias); unscrambled Sobol rejected (no error bar) |
+| [0005](../decisions/ADR-0005-trees-pde-american.md) | CRR tree; theta-scheme PDE in ln S with the strike on a node and a Rannacher start; projection for American; Longstaff-Schwartz priced on independent paths | Spot-centred grid rejected (erratic convergence); PSOR deferred; pricing on the fitting paths rejected (upward bias) |
+| [0006](../decisions/ADR-0006-hedging-and-spy-study.md) | (superseded, ADR-0031) Hedging simulator on any price paths; SPY straddles sold at VIX, hedged daily with cash dividends; vendor data cached, never committed | Adjusted closes rejected (wrong forward); real SPY option quotes not freely available, so VIX is used and its bias stated |
+| [0007](../decisions/ADR-0007-cpp-core-and-bindings.md) | C++20 core built by scikit-build-core with pybind11; GoogleTest; own RNG; errors translated to the Python classes | setuptools rejected (older route); std::normal_distribution rejected (differs between compilers) |
+| [0008](../decisions/ADR-0008-benchmarks.md) | Google Benchmark for C++ alone plus pure Python vs NumPy vs C++ on the same jobs, with an agreement check; generated table naming machine, compiler and load | pytest-benchmark only rejected (hides the C++ cost); timings never asserted in tests |
+| [0009](../decisions/ADR-0009-market-vol-data.md) | (superseded, ADR-0031) Deribit public API snapshots (BTC, ETH) plus trade history; Black-76 on Deribit's forward with no discounting; out-of-the-money two-sided quotes; vectorised Newton-in-log-price implied vol | Tardis free files rejected (4.5 GB a day, allowance used up); scalar Brent rejected as too slow for calibration |
+| [0010](../decisions/ADR-0010-svi-ssvi.md) | Raw SVI per expiry (quasi-explicit starts, bounded least squares), power-law SSVI with no-arbitrage bounds built in, arbitrage-free SVI by SLSQP with g >= 0 and no crossing over common strikes | Constrained inner solve inside Nelder-Mead rejected (89 s an expiry); calendar check beyond common strikes rejected (forces fits to follow extrapolated wings) |
+| [0011](../decisions/ADR-0011-heston.md) | Heston by COS (fourth-cumulant range, terms from the decay of phi), little-trap characteristic function written to keep precision for small xi, Lewis and QE Monte Carlo checks, calibration on vega-scaled price residuals | Fixed N rejected (4e-5 off when phi decays slowly); implied-vol residuals rejected (flat penalty stalled the optimiser); Carr-Madan FFT rejected (damping parameter) |
+| [0012](../decisions/ADR-0012-sabr.md) | SABR per expiry with Obloj's leading term (Hagan kept for comparison), beta fixed, density check from formula prices, Monte Carlo reference near the money | Monte Carlo at low strikes rejected (Euler bias near zero); arbitrage-free SABR PDE not built |
+| [0013](../decisions/ADR-0013-local-vol.md) | Local vol as w_T / g from SSVI (theta linear in T), checked by a forward Dupire PDE in log-strike; raise where local variance does not exist | Flooring invalid local variance rejected (silently changes the surface); SVI slices not usable until joined without crossings |
+| [0014](../decisions/ADR-0014-dvol-rebuild.md) | (superseded, ADR-0031) 30-day variance-swap index from 6 hours of Deribit trade marks per day, parity forwards, VIX interpolation, both wing rules reported, compared with DVOL | Mark-price history rejected (minutes only); tuning to DVOL rejected (fitting the target) |
+| [0015](../decisions/ADR-0015-heston-cpp.md) | Heston COS ported to C++ with the same algorithm, twin-tested to 1e-11, benchmarked | Fixed number of terms rejected (differs from Python, wrong when phi decays slowly); porting the optimiser deferred |
+| [0016](../decisions/ADR-0016-rates-conventions.md) | Rule-based UK (England and Wales) and US (Fed) calendars, ISDA day counts, backward schedules with a short front stub | Run-time gov.uk download rejected (few years, network in pricing code); QuantLib kept to tests |
+| [0017](../decisions/ADR-0017-curves-and-bootstrap.md) | Discount factors at pillars with four interpolations (own Hagan-West monotone convex), flat-forward or Smith-Wilson tails; pure sweep bootstrap; QuantLib cross-check in tests | QuantLib's ConvexMonotone not used as a check (extra parameters); global Newton solve rejected (less transparent) |
+| [0018](../decisions/ADR-0018-curve-risk.md) | Risk by bumping market quotes 1 bp and rebuilding the curve (central differences, PV change for a rise); single-curve swaps checked against QuantLib | Zero-rate bumps rejected (deltas are not hedge ratios); analytic Jacobian rejected (undefined at monotone convex's kinks) |
+| [0019](../decisions/ADR-0019-caps-floors-swaptions.md) | SONIA caplets in arrears (variance to t_s + tau/3), Black-76 and Bachelier, European swaptions on the annuity; parity and QuantLib checks | Forward-looking caplets kept only for comparison; shifted Black not needed |
+| [0020](../decisions/ADR-0020-hull-white.md) | Hull-White 1F as r = x + alpha(t) fitted to the curve; Jamshidian swaptions; Hull-White trinomial tree; exact-sampling Monte Carlo; calibration in normal-vol residuals | Theta-based short-rate form rejected (needs a numerical forward slope); tree or PDE for Europeans not needed |
+| [0021](../decisions/ADR-0021-barrier-options.md) | Barriers: Reiner-Rubinstein closed forms, BGK for discrete monitoring, Monte Carlo with a Brownian-bridge weight, Crank-Nicolson PDE; QuantLib check | Rebates not modelled; BGK kept but shown to fail for monthly up-and-out calls |
+| [0022](../decisions/ADR-0022-asian-options.md) | Asians: exact geometric (discrete and continuous), arithmetic by Monte Carlo with the geometric control variate (regression slope), Levy moment matching; QuantLib checks | Plain arithmetic Monte Carlo kept only as the baseline; Levy kept but shown to miss by up to 3% |
+| [0023](../decisions/ADR-0023-autocallable.md) | Autocallable (Phoenix, memory, European knock-in) on S(t) = F(0,t) Z(t) under Black-Scholes, Heston (QE paths) and Dupire local vol (Euler); static replication check per model; delta by bump with common numbers and likelihood ratio | Pathwise delta rejected (misses the barrier jumps); continuous knock-in not modelled |
+| [0024](../decisions/ADR-0024-exposure.md) | Exposure by exact Hull-White simulation with closed-form swap revaluation per path; risk-neutral EE/ENE/PFE; exact checks (E[DV], Jamshidian at resets) | Regression revaluation not needed for swaps; real-world PFE not modelled |
+| [0025](../decisions/ADR-0025-cva-collateral.md) | CVA with a flat synthetic hazard, independent of rates; two-way variation margin with threshold and margin period (classical model); netting | Wrong-way risk, DVA, initial margin and trade flows inside the margin period not modelled |
+| [0026](../decisions/ADR-0026-ml-surrogates.md) | PyTorch CPU (optional `ml` group), float64, deterministic seeds; train inside studies, commit results not weights; Black-Scholes surrogate on c(m, T, sigma) | NumPy by hand rejected (second derivatives for differential ML); JAX rejected (less common); no-arbitrage measured, not imposed, in this step |
+| [0027](../decisions/ADR-0027-differential-ml.md) | Differential ML on one simulated path per sample: payoff and pathwise derivatives to spot and vol, loss = value + derivative MSE in standardised units | Exact-price labels rejected (not the use case); regularised baseline not tested (stated) |
+| [0028](../decisions/ADR-0028-heston-surrogate.md) | Heston surrogate: parameters to implied vols on 8 expiries x 11 strikes, trained on the C++ COS pricer over a box covering the S3 calibrations; data and weights cached, not committed | Pointwise surrogate rejected (slower calibration); fixed crypto-scale strikes (equity-like surfaces partly outside) |
+| [0029](../decisions/ADR-0029-surrogate-calibration.md) | Calibrate through the surrogate (least squares on its grid, bounded by its box), always rescored with COS; market read onto the grid from the S3 arbitrage-free SVI slices | Raw quotes rejected (grid surrogate gives grid points only); loses sub-1-month quotes and bid-ask weights (costs about 1 vol point overall on Deribit) |
+| [0030](../decisions/ADR-0030-data-terms.md) | (superseded, ADR-0031) Follow each data source's terms: Tiingo study withdrawn, Deribit results kept private, FRED and Bank of England attribution | Paid Tiingo licence rejected (cost); publishing Deribit results without permission rejected |
+| [0031](../decisions/ADR-0031-public-data-only.md) | Public data only: Deribit, DVOL, SPY and VIX code removed; surfaces and the autocallable on synthetic data | Keeping restricted sources private rejected |

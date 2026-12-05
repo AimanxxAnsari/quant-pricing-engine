@@ -1,0 +1,101 @@
+{
+  "machine": {
+    "cpu": "Apple M2 Pro",
+    "system": "Darwin 25.5.0",
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "compiler": "clang 21.0.0 (clang-2100.1.1.101)",
+    "build": "Release",
+    "load_average": "6.4",
+    "date": "2026-11-29"
+  },
+  "rows": [
+    {
+      "job": "100,000 Black-Scholes prices",
+      "pure Python": 0.028322041034698486,
+      "NumPy": 0.0017571663483977318,
+      "C++": 0.0027620000764727592,
+      "agree": true
+    },
+    {
+      "job": "Monte Carlo call, 1,000,000 paths",
+      "pure Python": 0.28517124988138676,
+      "NumPy": 0.01782833319157362,
+      "C++": 0.02117137424647808,
+      "agree": true
+    },
+    {
+      "job": "American put, binomial tree, 2,000 steps",
+      "pure Python": 0.26649108342826366,
+      "NumPy": 0.024839334189891815,
+      "C++": 0.0008503329008817673,
+      "agree": true
+    },
+    {
+      "job": "American put, Crank-Nicolson, 800 x 800",
+      "pure Python": 0.1766494596377015,
+      "NumPy": 0.028708208352327347,
+      "C++": 0.005575624294579029,
+      "agree": true
+    },
+    {
+      "job": "Heston COS, 12 expiries x 60 strikes",
+      "pure Python": null,
+      "NumPy": 0.014339500106871128,
+      "C++": 0.0037921657785773277,
+      "agree": true
+    },
+    {
+      "job": "American put, Longstaff-Schwartz, 100,000 paths x 50 dates",
+      "pure Python": null,
+      "NumPy": 0.5461521660909057,
+      "C++": 0.42115508299320936,
+      "agree": true
+    }
+  ],
+  "diagnostics": {
+    "paths": 1000000,
+    "numpy_normals": 0.005182082764804363,
+    "cpp_normals": 0.010846083983778954
+  },
+  "complexity": {
+    "BM_BinomialAmerican": {
+      "n": [
+        500,
+        512,
+        1024,
+        2048,
+        4096,
+        8000
+      ],
+      "ms": [
+        0.058628963105652944,
+        0.06153569122414343,
+        0.23349961063798164,
+        0.9072899953185434,
+        3.5785610160353234,
+        13.490886212541508
+      ],
+      "exponent": 1.95989628869307
+    },
+    "BM_CrankNicolsonAmerican": {
+      "n": [
+        200,
+        256,
+        512,
+        1024,
+        2048,
+        3200
+      ],
+      "ms": [
+        0.35229391101082186,
+        0.5797250003117249,
+        2.3415261675353065,
+        9.414727787176767,
+        37.478982617980556,
+        92.69881783984601
+      ],
+      "exponent": 2.008062552721951
+    }
+  }
+}

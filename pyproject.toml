@@ -1,0 +1,111 @@
+[project]
+name = "quant-pricing-engine"
+version = "0.1.0"
+description = "Derivatives pricing three ways: closed forms, Monte Carlo, trees and PDEs that must agree, with Greeks, American exercise, delta hedging and a C++ core."
+readme = "README.md"
+authors = [
+    { name = "AimanxxAnsari", email = "48129598+AimanxxAnsari@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.0",
+    "openpyxl>=3.1.5",
+    "requests>=2.32",
+    "scipy>=1.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "clang-format>=23.1.5",
+    "hypothesis>=6.100",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=8.0",
+    "quantlib>=1.44",
+    "ruff>=0.17.6",
+    "scipy-stubs>=1.18.1.1",
+    "types-openpyxl>=3.1.5.20261122",
+    "types-requests>=2.33.0.20261030",
+]
+ml = [
+    "torch>=2.15.0",
+]
+
+# The C++ core (cpp/) is compiled into quant_pricing._cpp by scikit-build-core (ADR-0007).
+[build-system]
+requires = ["scikit-build-core>=1.1.2", "pybind11>=3.1.0"]
+build-backend = "scikit_build_core.build"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+wheel.packages = ["src/quant_pricing"]
+build-dir = "build/{wheel_tag}"
+cmake.build-type = "Release"
+cmake.define = { QPE_WERROR = "ON" }
+
+# PyTorch (S7, optional `ml` group): CPU-only wheels on Linux, where PyPI's default build pulls
+# in CUDA (about 2 GB); macOS wheels are CPU builds already.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+# Rebuild the extension on `uv sync` whenever C++ or the build files change.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "CMakeLists.txt" },
+    { file = "cpp/**/*.cpp" },
+    { file = "cpp/**/*.hpp" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# The whole package is pricing maths, so all of it is checked strictly (ADR-0001). The flags
+# are listed one by one: `strict = true` inside an override leaks to every module in mypy 2.x.
+[[tool.mypy.overrides]]
+module = ["quant_pricing.*"]
+check_untyped_defs = true
+disallow_any_generics = true
+disallow_incomplete_defs = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+extra_checks = true
+no_implicit_reexport = true
+strict_equality = true
+warn_return_any = true
+
+# The chart helpers wrap matplotlib, whose figure objects are loosely typed.
+[[tool.mypy.overrides]]
+module = ["quant_pricing.plotting"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+warn_return_any = false
+disallow_any_generics = false
+
+# QuantLib (test-only cross-checks) ships no type information.
+[[tool.mypy.overrides]]
+module = ["QuantLib"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]

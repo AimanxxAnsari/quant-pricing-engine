@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: uv sync --locked --all-groups
+      - name: Hygiene (private folders, secrets, em dashes)
+        run: uv run python scripts/check_hygiene.py
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Type check (strict)
+        run: uv run mypy
+      - name: Test (offline; no API keys in CI; builds the C++ extension)
+        run: uv run pytest
+
+  cpp:
+    # The C++ core on its own: GoogleTest under gcc and clang with warnings as errors, and once
+    # more under AddressSanitizer and UndefinedBehaviorSanitizer.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc, cxx: g++, sanitize: "OFF" }
+          - { name: clang, cxx: clang++, sanitize: "OFF" }
+          - { name: clang + ASan/UBSan, cxx: clang++, sanitize: "ON" }
+    name: cpp (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: >
+          cmake -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_BUILD_TYPE=Debug
+          -DQPE_WERROR=ON -DQPE_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: clang-format
+        if: matrix.name == 'clang'
+        run: >
+          pipx run clang-format==23.1.5 --dry-run --Werror
+          cpp/include/qpe/*.hpp cpp/src/*.cpp cpp/tests/*.cpp cpp/bindings/*.cpp
