@@ -3,6 +3,8 @@ name = "quant-pricing-engine"
 version = "0.1.0"
 description = "Derivatives pricing three ways: closed forms, Monte Carlo, trees and PDEs that must agree, with Greeks, American exercise, delta hedging and a C++ core."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "AimanxxAnsari", email = "48129598+AimanxxAnsari@users.noreply.github.com" }
 ]
