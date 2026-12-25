@@ -1113,6 +1113,11 @@ SONIA data and the Bank of England yield curves are licensed under the Open Gove
 v3.0 and copyright the Governor and Company of the Bank of England. The trade marks "Bank of
 England" and "SONIA" are registered trade marks of the Bank of England.
 
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The licence covers the code only. Market
+data keep their own terms, listed in [Data sources and terms](#data-sources-and-terms) above.
+
 ## Documentation
 
 - [Write-up: S1 and S2](docs/projects/s1-s2/PROJECT.md)
